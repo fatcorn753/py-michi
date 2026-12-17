@@ -73,7 +73,7 @@ function LessonPlayer({ courseId, unitId, lesson, next }: { courseId: string; un
     let live = true;
     setExampleRun(null);
     // アプリの例題は AppPanel が自分で動かすので、ここでは動かさない
-    if (step.kind === 'read' && step.example && !usesUi(step.example)) runCode(step.example, { stdin: step.stdin }).then((r) => { if (live) setExampleRun(r); });
+    if (step.kind === 'read' && step.example && !usesUi(step.example)) runCode(step.example, { stdin: step.stdin, files: step.files }).then((r) => { if (live) setExampleRun(r); });
     return () => { live = false; };
   }, [step]);
   const goNext = () => {

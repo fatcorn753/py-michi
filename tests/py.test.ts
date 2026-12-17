@@ -122,6 +122,42 @@ describe('runPython', () => {
   });
 });
 
+describe('作業フォルダ(ファイルを扱う問題)', () => {
+  it('files の中身で作り直して動かし、実行後の中身を返す', () => {
+    const files = { 'a/x.txt': 'X', 'a/空/': '' };
+    const code = src(r`
+      import shutil
+      from pathlib import Path
+      Path("b").mkdir()
+      shutil.move("a/x.txt", "b/x.txt")
+    `);
+    const res = runPython(py, code, { files });
+    expect(res.status, JSON.stringify(res.error)).toBe('ok');
+    expect(res.files).toEqual({ 'a/': '', 'a/空/': '', 'b/': '', 'b/x.txt': 'X' });
+    // 前の実行で作ったものは残らない
+    expect(runPython(py, code, { files }).files).toEqual(res.files);
+  });
+
+  it('files を渡さなければ中身を返さない', () => {
+    expect(runPython(py, 'print(1)\n').files).toBeNull();
+  });
+
+  it('argv は実行ごとに入れ直す', () => {
+    const code = 'import sys\nprint(sys.argv[1:])\n';
+    expect(runPython(py, code, { argv: ['--dry-run'] }).stdout).toBe("['--dry-run']\n");
+    expect(runPython(py, code).stdout).toBe('[]\n');
+  });
+
+  it('sys.exit() は正常に終わったものとして扱い、文字を渡せば出力に出す', () => {
+    const a = runPython(py, 'import sys\nprint(1)\nsys.exit()\nprint(2)\n');
+    expect(a.status).toBe('ok');
+    expect(a.stdout).toBe('1\n');
+    const b = runPython(py, 'import sys\nsys.exit("止めます")\n');
+    expect(b.status).toBe('ok');
+    expect(b.stdout).toBe('止めます\n');
+  });
+});
+
 describe('「自由に書く」の例が動く', () => {
   for (const ex of EXAMPLES) {
     it(ex.title, () => {

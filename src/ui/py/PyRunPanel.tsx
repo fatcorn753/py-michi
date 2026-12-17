@@ -1,6 +1,7 @@
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import type { PyRunResult } from '../../py/types';
 import { explainPyError } from '../../learn/pyExplain';
+import { folderText } from '../../learn/grade';
 
 const ic = { className: 'icon', strokeWidth: 1.75, 'aria-hidden': true } as const;
 
@@ -44,6 +45,12 @@ export function PyRunPanel({ result, showOutput = true }: { result: PyRunResult;
         <div>
           <p className="label-sm">出力</p>
           <pre className="output">{result.stdout}</pre>
+        </div>
+      )}
+      {result.files && showOutput && (
+        <div>
+          <p className="label-sm">実行後のフォルダ</p>
+          <pre className="output">{folderText(result.files)}</pre>
         </div>
       )}
       {result.status === 'ok' && showOutput && (

@@ -1,6 +1,6 @@
 // 問題の具体化(値の差し替え)と採点。正解はすべて参照解を Python で実行して求める
 import type { Params, Problem, TestCase } from '../content/types';
-import type { PyRunOptions, PyRunResult } from '../py/types';
+import type { Files, PyRunOptions, PyRunResult } from '../py/types';
 import { lookup } from '../py/show';
 import { describeActions, replayApp, screenText } from '../py/app';
 import { rng } from './engine';
@@ -65,7 +65,7 @@ const refCache = new Map<string, string>();
 
 export async function expected(ref: string, t: TestCase): Promise<string> {
   if (t.expect !== undefined) return t.expect;
-  const key = ref + '\u0000' + (t.stdin ?? '') + '\u0000' + JSON.stringify(t.actions ?? null);
+  const key = ref + '\u0000' + (t.stdin ?? '') + '\u0000' + JSON.stringify([t.actions ?? null, t.files ?? null, t.argv ?? null]);
   let v = refCache.get(key);
   if (v === undefined) {
     const got = await runOnce(ref, t);
@@ -84,8 +84,38 @@ async function runOnce(code: string, t: TestCase, maxSteps?: number): Promise<{ 
     const { result, failure } = await replayApp(runner, code, t.actions, { stdin: t.stdin, maxSteps, maxTrace: 0 });
     return { out: result.app ? screenText(result.app.elements) : '', run: result, failure };
   }
-  const r = await runner(code, { stdin: t.stdin, maxSteps, maxTrace: 0 });
-  return { out: r.stdout, run: r, failure: null };
+  const r = await runner(code, { stdin: t.stdin, maxSteps, maxTrace: 0, files: t.files, argv: t.argv });
+  // ファイルを扱う問題は、出力だけでなく実行後のフォルダの中身も比べる
+  const out = r.files ? `${r.stdout.replace(/\n?$/, '\n')}${FOLDER_HEAD}\n${folderText(r.files)}` : r.stdout;
+  return { out, run: r, failure: null };
+}
+
+const FOLDER_HEAD = '--- 実行後のフォルダ ---';
+
+/** フォルダの中身を、字下げした木の形の文字にする。ファイルは中身を短く添える */
+export function folderText(files: Files): string {
+  // 問題が用意する中身には親のフォルダの行が無いので、途中のフォルダを補う
+  const keys = new Set(Object.keys(files));
+  for (const k of Object.keys(files)) {
+    const parts = k.replace(/\/$/, '').split('/');
+    for (let i = 1; i < parts.length; i++) keys.add(parts.slice(0, i).join('/') + '/');
+  }
+  const paths = [...keys].map((k) => ({ k, parts: k.replace(/\/$/, '').split('/') }));
+  paths.sort((a, b) => {
+    for (let i = 0; i < Math.min(a.parts.length, b.parts.length); i++) {
+      if (a.parts[i] !== b.parts[i]) return a.parts[i] < b.parts[i] ? -1 : 1;
+    }
+    return a.parts.length - b.parts.length;
+  });
+  if (!paths.length) return '(空っぽ)\n';
+  return paths.map(({ k, parts }) => {
+    const pad = '  '.repeat(parts.length - 1);
+    const name = parts[parts.length - 1];
+    if (k.endsWith('/')) return `${pad}${name}/\n`;
+    const body = (files[k] ?? '').replace(/\s+/g, ' ').trim();
+    const short = body.length > 40 ? body.slice(0, 39) + '…' : body;
+    return `${pad}${name}${short ? `(中身: ${short})` : ''}\n`;
+  }).join('');
 }
 
 /** テストの set・append を、解答にも参照解にも同じように当てる */
@@ -104,6 +134,8 @@ function testNote(t: TestCase): string | undefined {
   if (set.length) parts.push(`値を ${set.map(([k, v]) => `${k} = ${v}`).join('、')} に変えて動かしました。`);
   if (t.append) parts.push(`最後に次の行を足して動かしました。\n${t.append}`);
   if (t.actions?.length) parts.push(`次の操作をして確かめました: ${describeActions(t.actions)}`);
+  if (t.files) parts.push(`実行前のフォルダ:\n${folderText(t.files)}`);
+  if (t.argv?.length) parts.push(`コマンドの引数 ${t.argv.join(' ')} を付けて動かしました。`);
   return parts.length ? parts.join('\n') : undefined;
 }
 

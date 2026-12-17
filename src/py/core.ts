@@ -36,11 +36,12 @@ export function runPython(py: PyodideAPI, code: string, opts: PyRunOptions = {})
       opts.maxTrace ?? DEFAULTS.maxTrace,
       () => stdout.length,
       opts.app ? JSON.stringify(opts.app) : undefined,
+      opts.files || opts.argv ? JSON.stringify({ files: opts.files ?? null, argv: opts.argv ?? [] }) : undefined,
     );
     const st = JSON.parse(json);
     return {
       status: st.status, error: st.error, steps: st.steps,
-      trace: st.trace, traceTruncated: st.traceTruncated, stdout, app: st.app ?? null,
+      trace: st.trace, traceTruncated: st.traceTruncated, stdout, app: st.app ?? null, files: st.files ?? null,
     };
   } finally {
     entry.destroy();

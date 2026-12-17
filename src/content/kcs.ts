@@ -35,4 +35,10 @@ export const KCS: KC[] = [
   { id: 'delete', label: '消したら ui.rerun で作り直す' },
   { id: 'chart', label: '分類ごとに集計してグラフにする', confusable: ['count'] },
   { id: 'file', label: 'ファイルに保存して読み戻す', confusable: ['state'] },
+  { id: 'fs-path', label: 'Path と iterdir でフォルダの中身を見る' },
+  { id: 'fs-suffix', label: '拡張子で行き先を決める', confusable: ['dict'] },
+  { id: 'fs-move', label: 'フォルダを作ってファイルを移す' },
+  { id: 'fs-json', label: 'JSON を読み、壊れていたら止める', confusable: ['file'] },
+  { id: 'fs-unique', label: '名前がかぶらないようにする・試し実行', confusable: ['while'] },
+  { id: 'fs-auto', label: '本物のフォルダで使う・自動で動かす' },
 ];

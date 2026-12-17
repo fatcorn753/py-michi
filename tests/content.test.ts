@@ -2,10 +2,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { COURSES, DIAG, KCS } from '../src/content';
 import type { Problem } from '../src/content/types';
-import { applyTest, checkTraceCell, instantiate, referenceCode, runTests, setRunner, traceRows } from '../src/learn/grade';
+import { applyTest, checkTraceCell, folderText, instantiate, referenceCode, runTests, setRunner, traceRows } from '../src/learn/grade';
 import { nodePy, nodeRun } from './pyNode';
 import { replayApp, usesUi } from '../src/py/app';
-import type { UiElement } from '../src/py/types';
+import type { Files, UiElement } from '../src/py/types';
 
 /** 画面を、その画面をそのまま出すだけの ui のプログラムにする(直書きの答えの代わり) */
 function literalApp(elements: UiElement[]): string {
@@ -28,11 +28,11 @@ function literalApp(elements: UiElement[]): string {
 }
 
 const problems: Problem[] = [...DIAG];
-const reads: { title: string; code: string; stdin?: string }[] = [];
+const reads: { title: string; code: string; stdin?: string; files?: Files }[] = [];
 for (const c of COURSES) for (const u of c.units) {
   for (const l of u.lessons) for (const s of l.steps) {
     if (s.kind === 'problem') problems.push(s.problem);
-    else if (s.example) reads.push({ title: `${u.id}/${s.title}`, code: s.example, stdin: s.stdin });
+    else if (s.example) reads.push({ title: `${u.id}/${s.title}`, code: s.example, stdin: s.stdin, files: s.files });
   }
   problems.push(...u.check);
 }
@@ -74,7 +74,7 @@ describe('例題が動く', () => {
         expect(r.app?.elements.length).toBeGreaterThan(0);
         return;
       }
-      const r = await nodeRun(ex.code, { stdin: ex.stdin });
+      const r = await nodeRun(ex.code, { stdin: ex.stdin, files: ex.files });
       expect(r.status, JSON.stringify(r.error)).toBe('ok');
       expect(r.stdout.length).toBeGreaterThan(0);
     });
@@ -152,6 +152,14 @@ describe('applyTest', () => {
   it('行頭の代入だけを置き換え、== の行は残す', () => {
     const code = 'w = 5\nif w == 5:\n    w = 1\nprint(w)';
     expect(applyTest(code, { set: { w: '9' } })).toBe('w = 9\nif w == 5:\n    w = 1\nprint(w)');
+  });
+  it('フォルダの中身は木の形で、親の後に子が並ぶ', () => {
+    expect(folderText({ 'b.txt': 'B', 'a/': '', 'a/c.png': 'とても長い中身'.repeat(10) })).toBe(
+      'a/\n  c.png(中身: ' + 'とても長い中身'.repeat(10).slice(0, 39) + '…)\nb.txt(中身: B)\n',
+    );
+    expect(folderText({})).toBe('(空っぽ)\n');
+    // 途中のフォルダの行は補う
+    expect(folderText({ 'x/y/z.txt': '' })).toBe('x/\n  y/\n    z.txt\n');
   });
   it('append は末尾に 1 行足す', () => {
     expect(applyTest('print(1)\n\n', { append: 'print(2)' })).toBe('print(1)\nprint(2)\n');

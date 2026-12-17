@@ -4,6 +4,7 @@ import { VARS, COND, LOOP } from './main1';
 import { LIST, FUNC, ALIAS } from './main2';
 import { PROJECT } from './project';
 import { KAKEIBO } from './kakeibo';
+import { SORTER } from './sorter';
 
 export { KCS } from './kcs';
 export { DIAG } from './diag';
@@ -16,4 +17,4 @@ export const MAIN: Course = {
 };
 
 /** 先頭が本編。続いて作品コース */
-export const COURSES: Course[] = [MAIN, KAKEIBO, PROJECT];
+export const COURSES: Course[] = [MAIN, KAKEIBO, SORTER, PROJECT];

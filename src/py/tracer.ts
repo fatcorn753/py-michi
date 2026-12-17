@@ -128,13 +128,17 @@ def _user_line(tb):
         tb = tb.tb_next
     return line
 
-def run_entry(code, max_steps, max_trace, out_len, app_json=None):
-    """実行して、状態・エラー・記録を JSON 文字列で返す。app_json があれば ui の画面も返す"""
+def run_entry(code, max_steps, max_trace, out_len, app_json=None, work_json=None):
+    """実行して、状態・エラー・記録を JSON 文字列で返す。app_json があれば ui の画面も、
+    work_json({files, argv})に files があれば実行後の作業フォルダの中身も返す"""
     status, err = "ok", None
     app = app_json is not None
     cur = json.loads(app_json) if app else {}
+    work = json.loads(work_json) if work_json is not None else {}
+    files = work.get("files")
     # アプリでなくても毎回空にする(前の実行の部品や state を持ち越さないため)
     ui_begin(cur, app, first=True)
+    work_begin(files, work.get("argv"))
     try:
         reruns = 0
         while True:
@@ -148,6 +152,13 @@ def run_entry(code, max_steps, max_trace, out_len, app_json=None):
                     raise UIError("ui.rerun() で続けて 3 回より多く実行し直しました。ボタンを押したときの if の中だけで呼んでください")
                 cur = {"inputs": cur.get("inputs"), "clicked": None, "state": ui_end()["state"]}
                 ui_begin(cur, app)
+        if app:
+            _state["app"] = ui_end()
+    except SystemExit as e:
+        # sys.exit() はプログラムが自分で止まったものとして正常に終える。
+        # sys.exit("…") の文字は、本物の Python と同じく出力に出す
+        if e.code is not None and not isinstance(e.code, int):
+            print(e.code, file=sys.stderr)
         if app:
             _state["app"] = ui_end()
     except StepLimit:
@@ -170,6 +181,7 @@ def run_entry(code, max_steps, max_trace, out_len, app_json=None):
         sys.stderr.flush()
     except BaseException:
         pass
+    _state["files"] = work_end() if files is not None else None
     _state["status"] = status
     _state["error"] = err
     return state_json()

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, CheckCircle2, Lightbulb, Plus, X, XCircle } from 'lucide-react';
 import type { Problem } from '../content/types';
 import type { PyRunResult } from '../py/types';
-import { checkPredict, checkTraceCell, fillBlanks, instantiate, referenceCode, runCode, runTests, traceRows, type Grade } from '../learn/grade';
+import { checkPredict, checkTraceCell, fillBlanks, folderText, instantiate, referenceCode, runCode, runTests, traceRows, type Grade } from '../learn/grade';
 import { rng } from '../learn/engine';
 import { store } from '../learn/store';
 import { CodeEditor, CodeView } from './CodeEditor';
@@ -354,6 +354,10 @@ function Write({ p, report, giveUp }: { p: Problem & { type: 'write' } } & Commo
   const [showSol, setShowSol] = useState(false);
   // 画面のあるアプリの問題は、試しに実行するとアプリを開いて触れるようにする
   const isApp = usesUi(p.solution);
+  // ファイルを扱う問題は、最初のテストと同じフォルダを用意して試す
+  const startFiles = p.tests[0]?.files;
+  const usesArgv = p.tests.some((t) => t.argv);
+  const [args, setArgs] = useState('');
   const [appRun, setAppRun] = useState<{ n: number; code: string } | null>(null);
 
   useEffect(() => {
@@ -368,7 +372,8 @@ function Write({ p, report, giveUp }: { p: Problem & { type: 'write' } } & Commo
       return;
     }
     setBusy(true); setGrade(null);
-    setResult(await runCode(code, { stdin }).finally(() => setBusy(false)));
+    const argv = args.trim() ? args.trim().split(/\s+/) : undefined;
+    setResult(await runCode(code, { stdin, files: startFiles, argv }).finally(() => setBusy(false)));
   };
   const submit = async () => {
     if (busy) return;
@@ -382,7 +387,19 @@ function Write({ p, report, giveUp }: { p: Problem & { type: 'write' } } & Commo
   return (
     <>
       <CodeEditor value={code} onChange={(v) => { setCode(v); setGrade(null); }} label="コード" errorLine={errLine} onRun={tryRun} />
-      {!isApp && (
+      {startFiles && (
+        <details>
+          <summary>試しに実行するときのフォルダ</summary>
+          <pre className="output">{folderText(startFiles)}</pre>
+        </details>
+      )}
+      {usesArgv && (
+        <div className="td-field">
+          <label className="td-label" htmlFor={`args-${p.id}`}>試しに動かすときのコマンドの引数<span className="td-optional">任意</span></label>
+          <input className="td-input" id={`args-${p.id}`} value={args} onChange={(e) => setArgs(e.target.value)} placeholder="--dry-run" spellCheck={false} style={{ fontFamily: 'var(--font-mono)' }} />
+        </div>
+      )}
+      {!isApp && !startFiles && (
         <div className="td-field">
           <label className="td-label" htmlFor={`in-${p.id}`}>試しに動かすときの入力<span className="td-optional">任意</span></label>
           <textarea className="td-input" id={`in-${p.id}`} rows={2} value={stdin} onChange={(e) => setStdin(e.target.value)} spellCheck={false} style={{ fontFamily: 'var(--font-mono)', height: 'auto' }} />
@@ -392,7 +409,7 @@ function Write({ p, report, giveUp }: { p: Problem & { type: 'write' } } & Commo
         {hints < p.hints.length && !grade?.ok && (
           <button className="td-btn" data-variant="ghost" type="button" onClick={() => setHints(hints + 1)}><Lightbulb className="icon-sm" {...ic} />ヒント({hints + 1}/{p.hints.length})</button>
         )}
-        {tries >= 3 && !grade?.ok && !showSol && <button className="td-btn" data-variant="ghost" type="button" onClick={() => { setShowSol(true); giveUp(); }}>解答例を見る</button>}
+        {tries >= 3 && !grade?.ok && !showSol && !p.noAnswer && <button className="td-btn" data-variant="ghost" type="button" onClick={() => { setShowSol(true); giveUp(); }}>解答例を見る</button>}
         <button className="td-btn" type="button" onClick={tryRun} aria-busy={busy}>試しに実行</button>
         <button className="td-btn" data-variant="primary" type="button" onClick={submit} aria-busy={busy}>提出する</button>
       </div>

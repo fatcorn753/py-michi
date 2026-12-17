@@ -14,6 +14,7 @@ interface ProblemBase {
 }
 
 import type { UiAction } from '../py/app';
+import type { Files } from '../py/types';
 
 export interface TestCase {
   stdin?: string;
@@ -26,6 +27,10 @@ export interface TestCase {
   append?: string;
   /** ui のアプリとして動かし、この操作をした後の画面を比べる(空の配列なら開いた直後の画面) */
   actions?: UiAction[];
+  /** 作業フォルダをこの中身で作ってから動かし、出力の後ろに実行後のフォルダの中身を足して比べる */
+  files?: Files;
+  /** コマンドの引数(sys.argv の 2 つ目から)。--dry-run など */
+  argv?: string[];
 }
 
 export type Problem = ProblemBase & (
@@ -40,11 +45,15 @@ export type Problem = ProblemBase & (
   /** 穴埋め。code の中の ___ を埋める。answers は参照解(採点は実行結果で行う) */
   | { type: 'fill'; code: string; answers: string[]; tests: TestCase[] }
   /** 白紙から書く・直す。solution は参照解 */
-  | { type: 'write'; starter: string; solution: string; tests: TestCase[]; hints: string[] }
+  | { type: 'write'; starter: string; solution: string; tests: TestCase[]; hints: string[];
+      /** 解答例を見せない(自分の手元で同じものを作る作品コースで、答えを写すだけにならないように) */
+      noAnswer?: boolean }
 );
 
 export type Step =
-  | { kind: 'read'; title: string; body: string; /** サブゴールの注釈付きの例題。ステップ実行で見せる */ example?: string; stdin?: string }
+  | { kind: 'read'; title: string; body: string; /** サブゴールの注釈付きの例題。ステップ実行で見せる */ example?: string; stdin?: string;
+      /** 例題を動かす作業フォルダの中身 */
+      files?: Files }
   | { kind: 'problem'; problem: Problem };
 
 export interface Lesson { id: string; title: string; steps: Step[] }

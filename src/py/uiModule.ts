@@ -151,6 +151,45 @@ def ui_begin(app, is_app=False, first=False):
         os.makedirs(APP_DIR, exist_ok=True)
         os.chdir(APP_DIR)
 
+# ファイルを扱う問題の作業フォルダ。実行のたびに、問題が用意した中身で作り直す
+WORK_DIR = "/work"
+
+def work_begin(files, argv):
+    """作業フォルダを files の中身で作り直して移る。名前が / で終わるものは空のフォルダ"""
+    # 前の実行の引数を持ち越さないよう、毎回入れ直す
+    sys.argv = ["main.py"] + list(argv or [])
+    if files is None:
+        return
+    # 今いるフォルダは消せないことがあるので、先に外へ出る
+    os.chdir("/")
+    shutil.rmtree(WORK_DIR, ignore_errors=True)
+    os.makedirs(WORK_DIR)
+    os.chdir(WORK_DIR)
+    for name, text in files.items():
+        path = os.path.join(WORK_DIR, name)
+        if name.endswith("/"):
+            os.makedirs(path, exist_ok=True)
+            continue
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+def work_end():
+    """実行後の作業フォルダを {名前: 中身} で返す。フォルダは名前の最後に / を付ける"""
+    out = {}
+    for root, dirs, names in os.walk(WORK_DIR):
+        rel = os.path.relpath(root, WORK_DIR)
+        for d in dirs:
+            out[os.path.normpath(os.path.join(rel, d)) + "/"] = ""
+        for n in names:
+            try:
+                with open(os.path.join(root, n), encoding="utf-8", errors="replace") as f:
+                    text = f.read()
+            except OSError as e:
+                text = "(読めません: " + str(e) + ")"
+            out[os.path.normpath(os.path.join(rel, n))] = text
+    return out
+
 def ui_end():
     """画面と state を返す。state は次の実行へ持ち越すので、JSON にできる値だけを許す"""
     try:
