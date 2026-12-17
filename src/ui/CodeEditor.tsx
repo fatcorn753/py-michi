@@ -3,8 +3,19 @@ import { EditorState, StateEffect, StateField, RangeSetBuilder } from '@codemirr
 import { EditorView, Decoration, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, type DecorationSet } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { python } from '@codemirror/lang-python';
-import { bracketMatching, indentOnInput, indentUnit, syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
+import { bracketMatching, indentOnInput, indentUnit, syntaxHighlighting, HighlightStyle } from '@codemirror/language';
+import { tags as t } from '@lezer/highlight';
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
+
+// 白黒基調に合わせ、構文の違いは色ではなく太さ・斜体・濃淡で示す。
+// defaultHighlightStyle は色が固定でダークの地では読みにくいため使わない
+const monoHighlight = HighlightStyle.define([
+  { tag: [t.keyword, t.controlKeyword, t.definitionKeyword, t.operatorKeyword, t.moduleKeyword], fontWeight: '600' },
+  { tag: [t.function(t.definition(t.variableName)), t.definition(t.className)], fontWeight: '600' },
+  { tag: t.comment, color: 'var(--text-secondary)', fontStyle: 'italic' },
+  { tag: [t.string, t.special(t.string)], color: 'var(--text-secondary)' },
+  { tag: t.invalid, color: 'var(--error-text)' },
+]);
 
 const setErrorLine = StateEffect.define<number | null>();
 const errorLineField = StateField.define<DecorationSet>({
@@ -53,7 +64,7 @@ export function CodeEditor({ value, onChange, label, errorLine, onRun }: Props) 
           // 教材のコードと同じ 4 文字の字下げにする
           indentUnit.of('    '),
           lineNumbers(), highlightActiveLine(), highlightActiveLineGutter(), history(), indentOnInput(),
-          bracketMatching(), closeBrackets(), python(), syntaxHighlighting(defaultHighlightStyle), errorLineField,
+          bracketMatching(), closeBrackets(), python(), syntaxHighlighting(monoHighlight), errorLineField,
           EditorState.tabSize.of(4),
           keymap.of([
             { key: 'Mod-Enter', run: () => { cb.current.onRun?.(); return true; } },

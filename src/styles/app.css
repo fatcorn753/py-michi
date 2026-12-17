@@ -65,8 +65,9 @@
 }
 .code-line[data-current] { background: var(--accent-tint); }
 .code-line[data-current]::before { content: '→ ' counter(ln); color: var(--accent-text); font-weight: var(--weight-bold); }
-.code-line[data-error] { background: var(--error-tint); }
-.code-line[data-warn] { background: var(--warning-tint); }
+.code-line[data-error] { background: var(--error-tint); box-shadow: inset 3px 0 0 var(--error-text); }
+.code-line[data-error]::before { content: '✗ ' counter(ln); color: var(--error-text); font-weight: var(--weight-bold); }
+.code-line[data-warn] { background: var(--warning-tint); box-shadow: inset 3px 0 0 var(--warning-text); }
 
 .editor { border: 1px solid var(--border-control); border-radius: var(--shape-panel); overflow: hidden; background: var(--bg-surface); }
 .editor:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
@@ -80,7 +81,7 @@
 .editor .cm-content { caret-color: var(--text-primary); color: var(--text-primary); }
 .editor .cm-cursor { border-left-color: var(--text-primary); }
 .editor .cm-selectionBackground, .editor .cm-focused .cm-selectionBackground { background: var(--accent-tint) !important; }
-.editor .cm-errorLine { background: var(--error-tint); }
+.editor .cm-errorLine { background: var(--error-tint); box-shadow: inset 3px 0 0 var(--error-text); }
 
 .output {
   font-family: var(--font-mono); font-size: var(--text-sm); white-space: pre-wrap; word-break: break-all;
@@ -109,15 +110,22 @@
 }
 .choice:hover { background: var(--bg-subtle); }
 .choice[aria-pressed='true'] { border-color: var(--accent-solid); background: var(--accent-tint); }
+/* 正誤は色だけに頼らない: 枠を 2px にし(正解は実線、不正解は破線)、右端に ✓ / ✗ を出す。
+   読み上げは Verdict が担うので、記号は代替テキストを空にする */
+.choice[data-result] { border-width: 2px; padding: calc(var(--space-3) - 1px) calc(var(--space-4) - 1px); }
+.choice[data-result]::after { margin-left: auto; padding-left: var(--space-2); font-weight: var(--weight-bold); }
 .choice[data-result='right'] { border-color: var(--success-text); background: var(--success-tint); }
-.choice[data-result='wrong'] { border-color: var(--error-text); background: var(--error-tint); }
+.choice[data-result='right']::after { content: '✓'; content: '✓' / ''; color: var(--success-text); }
+.choice[data-result='wrong'] { border-color: var(--error-text); border-style: dashed; background: var(--error-tint); }
+.choice[data-result='wrong']::after { content: '✗'; content: '✗' / ''; color: var(--error-text); }
 .choice code { font-family: var(--font-mono); }
 .choice-key { font-family: var(--font-mono); color: var(--text-secondary); min-width: 1.2em; }
 
 .trace-table input { width: 100%; min-width: 3.5em; font-family: var(--font-mono); text-align: center; }
 .trace-table td { padding: var(--space-1); }
+.trace-table input[data-result] { border-width: 2px; }
 .trace-table input[data-result='right'] { border-color: var(--success-text); background: var(--success-tint); }
-.trace-table input[data-result='wrong'] { border-color: var(--error-text); background: var(--error-tint); }
+.trace-table input[data-result='wrong'] { border-color: var(--error-text); border-style: dashed; background: var(--error-tint); font-weight: var(--weight-bold); }
 
 .parsons { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .parsons { grid-template-columns: 1fr 1fr; } }

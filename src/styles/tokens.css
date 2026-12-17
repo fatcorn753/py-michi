@@ -1,9 +1,10 @@
 /*
- * fatcorn753-design tokens — 静か + 温かい
+ * fatcorn753-design tokens — 白黒基調
+ *
+ * 地・文字・枠・主ボタン・選択中はすべて無彩色(彩度 0)。色を持つのは正解・注意・エラーの表示だけで、
+ * それも色だけに頼らず、アイコン・枠の太さ・線の種類でも見分けられるようにする。
  *
  * 使い方
- *   <html lang="ja" data-accent="koke">   … 苔(既定。属性を省略しても苔)
- *   <html lang="ja" data-accent="kohaku"> … 琥珀
  *   data-theme="light" | "dark" で端末設定を上書き(省略時は端末に従う)
  *   data-density="compact" | "spacious" で密度を変える(省略時は中間)
  *
@@ -11,25 +12,22 @@
  * コンポーネントは役割名のトークンだけを使う。色の生値をコンポーネントに書かない。
  */
 
-/* ---------- ライト(既定) + 苔 ---------- */
+/* ---------- ライト(既定) ---------- */
 :root {
-  /* 地色の色相。苔は黄緑寄りの生成り、琥珀は砂色 */
-  --n-h: 98;
-
-  --bg-canvas:      oklch(0.975 0.005 var(--n-h));   /* 画面の地 */
-  --bg-surface:     oklch(0.995 0.002 var(--n-h));   /* カード・パネル・入力欄 */
-  --bg-subtle:      oklch(0.950 0.007 var(--n-h));   /* サイドバー・hover・区画 */
+  --bg-canvas:      oklch(0.975 0 0);   /* 画面の地 */
+  --bg-surface:     oklch(0.995 0 0);   /* カード・パネル・入力欄 */
+  --bg-subtle:      oklch(0.950 0 0);   /* サイドバー・hover・区画 */
   --bg-elevated:    oklch(1 0 0);                    /* メニュー・ダイアログなど浮く面 */
-  --border-subtle:  oklch(0.895 0.008 var(--n-h));   /* 区切り線(操作できない境界) */
-  --border-control: oklch(0.620 0.012 var(--n-h));   /* 入力欄・チェックボックスの枠 */
-  --text-primary:   oklch(0.250 0.010 var(--n-h));   /* 本文 */
-  --text-secondary: oklch(0.480 0.012 var(--n-h));   /* 補助・ラベル・placeholder */
+  --border-subtle:  oklch(0.895 0 0);   /* 区切り線(操作できない境界) */
+  --border-control: oklch(0.620 0 0);   /* 入力欄・チェックボックスの枠 */
+  --text-primary:   oklch(0.250 0 0);   /* 本文 */
+  --text-secondary: oklch(0.480 0 0);   /* 補助・ラベル・placeholder */
 
-  --accent-solid:   oklch(0.490 0.082 133);          /* 主ボタンの地・チェック済み */
-  --accent-hover:   oklch(0.440 0.082 133);
-  --accent-text:    oklch(0.470 0.085 133);          /* リンク・選択中の文字・アイコン */
-  --accent-tint:    oklch(0.935 0.030 133);          /* 選択中の行の地 */
-  --on-accent:      oklch(0.995 0.002 98);           /* accent-solid の上の文字 */
+  --accent-solid:   oklch(0.240 0 0);                /* 主ボタンの地・チェック済み(墨) */
+  --accent-hover:   oklch(0.360 0 0);
+  --accent-text:    oklch(0.240 0 0);                /* リンク・選択中の文字・アイコン。リンクは下線で見分ける */
+  --accent-tint:    oklch(0.910 0 0);                /* 選択中の行の地。hover(bg-subtle)より一段濃い */
+  --on-accent:      oklch(1 0 0);                    /* accent-solid の上の文字 */
 
   --success-text:   oklch(0.480 0.095 168);          /* 青緑。苔と紛れないよう色相を 35° 離す */
   --success-tint:   oklch(0.945 0.025 168);
@@ -39,8 +37,8 @@
   --error-tint:     oklch(0.950 0.025 27);
 
   --focus-ring:     var(--accent-text);
-  --scrim:          oklch(0.20 0.01 var(--n-h) / 0.40);   /* ダイアログの背後 */
-  --shadow-color:   0.20 0.02 var(--n-h);
+  --scrim:          oklch(0.20 0 0 / 0.40);   /* ダイアログの背後 */
+  --shadow-color:   0.20 0 0;
   --shadow-sm: 0 1px 2px oklch(var(--shadow-color) / 0.06);
   --shadow-md: 0 1px 2px oklch(var(--shadow-color) / 0.06), 0 6px 20px oklch(var(--shadow-color) / 0.10);
 
@@ -110,39 +108,23 @@
   --motion-press:     0.97;
 }
 
-/* ---------- 琥珀(ライト) ---------- */
-:root[data-accent="kohaku"] {
-  --n-h: 75;
-  --accent-solid:   oklch(0.530 0.112 60);
-  --accent-hover:   oklch(0.480 0.110 58);
-  --accent-text:    oklch(0.500 0.110 58);
-  --accent-tint:    oklch(0.945 0.030 70);
-  --on-accent:      oklch(0.995 0.002 75);
-  --success-text:   oklch(0.480 0.095 155);
-  --success-tint:   oklch(0.945 0.025 155);
-  --warning-text:   oklch(0.490 0.092 95);   /* 黄寄り。琥珀と紛れるので注意表示は必ず三角アイコンを添える */
-  --warning-tint:   oklch(0.955 0.050 98);
-  --error-text:     oklch(0.490 0.155 22);
-  --error-tint:     oklch(0.950 0.021 22);
-}
-
 /* ---------- ダーク(端末設定) ---------- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg-canvas:      oklch(0.185 0.006 var(--n-h));
-    --bg-surface:     oklch(0.220 0.007 var(--n-h));
-    --bg-subtle:      oklch(0.255 0.008 var(--n-h));
-    --bg-elevated:    oklch(0.290 0.008 var(--n-h));
-    --border-subtle:  oklch(0.320 0.009 var(--n-h));
-    --border-control: oklch(0.560 0.012 var(--n-h));
-    --text-primary:   oklch(0.925 0.007 var(--n-h));
-    --text-secondary: oklch(0.740 0.010 var(--n-h));
-    --accent-solid:   oklch(0.740 0.095 133);
-    --accent-hover:   oklch(0.790 0.090 133);
-    --accent-text:    oklch(0.760 0.095 133);
-    --accent-tint:    oklch(0.290 0.035 133);
-    --on-accent:      oklch(0.200 0.010 133);
+    --bg-canvas:      oklch(0.185 0 0);
+    --bg-surface:     oklch(0.220 0 0);
+    --bg-subtle:      oklch(0.255 0 0);
+    --bg-elevated:    oklch(0.290 0 0);
+    --border-subtle:  oklch(0.320 0 0);
+    --border-control: oklch(0.560 0 0);
+    --text-primary:   oklch(0.925 0 0);
+    --text-secondary: oklch(0.740 0 0);
+    --accent-solid:   oklch(0.930 0 0);
+    --accent-hover:   oklch(0.840 0 0);
+    --accent-text:    oklch(0.930 0 0);
+    --accent-tint:    oklch(0.340 0 0);
+    --on-accent:      oklch(0.185 0 0);
     --success-text:   oklch(0.760 0.095 168);
     --success-tint:   oklch(0.270 0.035 168);
     --warning-text:   oklch(0.800 0.110 80);
@@ -155,37 +137,24 @@
     --shadow-sm: none;
     --shadow-md: 0 8px 24px oklch(0 0 0 / 0.45);
   }
-  :root[data-accent="kohaku"]:not([data-theme="light"]) {
-    --accent-solid:   oklch(0.770 0.115 68);
-    --accent-hover:   oklch(0.820 0.105 70);
-    --accent-text:    oklch(0.780 0.110 68);
-    --accent-tint:    oklch(0.295 0.040 65);
-    --on-accent:      oklch(0.200 0.012 60);
-    --success-text:   oklch(0.760 0.095 155);
-    --success-tint:   oklch(0.270 0.035 155);
-    --warning-text:   oklch(0.830 0.120 98);
-    --warning-tint:   oklch(0.290 0.045 95);
-    --error-text:     oklch(0.720 0.140 22);
-    --error-tint:     oklch(0.275 0.045 22);
-  }
 }
 
 /* ---------- ダーク(明示指定)。上と同じ値 ---------- */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg-canvas:      oklch(0.185 0.006 var(--n-h));
-  --bg-surface:     oklch(0.220 0.007 var(--n-h));
-  --bg-subtle:      oklch(0.255 0.008 var(--n-h));
-  --bg-elevated:    oklch(0.290 0.008 var(--n-h));
-  --border-subtle:  oklch(0.320 0.009 var(--n-h));
-  --border-control: oklch(0.560 0.012 var(--n-h));
-  --text-primary:   oklch(0.925 0.007 var(--n-h));
-  --text-secondary: oklch(0.740 0.010 var(--n-h));
-  --accent-solid:   oklch(0.740 0.095 133);
-  --accent-hover:   oklch(0.790 0.090 133);
-  --accent-text:    oklch(0.760 0.095 133);
-  --accent-tint:    oklch(0.290 0.035 133);
-  --on-accent:      oklch(0.200 0.010 133);
+  --bg-canvas:      oklch(0.185 0 0);
+  --bg-surface:     oklch(0.220 0 0);
+  --bg-subtle:      oklch(0.255 0 0);
+  --bg-elevated:    oklch(0.290 0 0);
+  --border-subtle:  oklch(0.320 0 0);
+  --border-control: oklch(0.560 0 0);
+  --text-primary:   oklch(0.925 0 0);
+  --text-secondary: oklch(0.740 0 0);
+  --accent-solid:   oklch(0.930 0 0);
+  --accent-hover:   oklch(0.840 0 0);
+  --accent-text:    oklch(0.930 0 0);
+  --accent-tint:    oklch(0.340 0 0);
+  --on-accent:      oklch(0.185 0 0);
   --success-text:   oklch(0.760 0.095 168);
   --success-tint:   oklch(0.270 0.035 168);
   --warning-text:   oklch(0.800 0.110 80);
@@ -196,19 +165,6 @@
   --shadow-color:   0 0 0;
   --shadow-sm: none;
   --shadow-md: 0 8px 24px oklch(0 0 0 / 0.45);
-}
-:root[data-theme="dark"][data-accent="kohaku"] {
-  --accent-solid:   oklch(0.770 0.115 68);
-  --accent-hover:   oklch(0.820 0.105 70);
-  --accent-text:    oklch(0.780 0.110 68);
-  --accent-tint:    oklch(0.295 0.040 65);
-  --on-accent:      oklch(0.200 0.012 60);
-  --success-text:   oklch(0.760 0.095 155);
-  --success-tint:   oklch(0.270 0.035 155);
-  --warning-text:   oklch(0.830 0.120 98);
-  --warning-tint:   oklch(0.290 0.045 95);
-  --error-text:     oklch(0.720 0.140 22);
-  --error-tint:     oklch(0.275 0.045 22);
 }
 
 /* ---------- 密度 ---------- */

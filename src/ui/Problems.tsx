@@ -222,7 +222,7 @@ function TraceTable({ p, report, giveUp, want }: { p: Problem & { type: 'trace' 
           <button className="td-btn" data-variant="primary" type="button" onClick={check}>答え合わせ</button>
         </div>
       )}
-      {marks && <Verdict ok={!!allOk || shown}>{!allOk && !shown && <p>赤い欄が違います。ループの 1 周ごとに、どの値が変わるかを確かめてください。</p>}</Verdict>}
+      {marks && <Verdict ok={!!allOk || shown}>{!allOk && !shown && <p>破線の赤い枠の欄が違います。ループの 1 周ごとに、どの値が変わるかを確かめてください。</p>}</Verdict>}
       {(allOk || shown) && <Explain text={p.explain} />}
     </>
   );

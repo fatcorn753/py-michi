@@ -68,7 +68,7 @@ textarea.td-input { min-height: calc(var(--control-h) * 2.5); resize: vertical; 
   outline: none; border-color: var(--accent-text);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-text) 25%, transparent);
 }
-.td-input[aria-invalid="true"] { border-color: var(--error-text); }
+.td-input[aria-invalid="true"] { border-color: var(--error-text); border-width: 2px; }
 .td-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px color-mix(in oklab, var(--error-text) 22%, transparent); }
 .td-input:disabled { background: var(--bg-subtle); color: var(--text-secondary); }
 select.td-input { appearance: none; padding-right: var(--space-8);
@@ -177,11 +177,12 @@ a.td-row:hover, button.td-row:hover { background: var(--bg-subtle); }
 }
 .td-notice > svg { width: 18px; height: 18px; margin-top: 2px; color: var(--text-secondary); }
 .td-notice-title { font-weight: var(--weight-bold); }
-.td-notice[data-tone="success"] { background: var(--success-tint); }
+/* 色のほかに枠でも見分ける: 成功は細い実線、注意は破線、エラーは太い実線 */
+.td-notice[data-tone="success"] { background: var(--success-tint); border: 1px solid var(--success-text); }
 .td-notice[data-tone="success"] > svg, .td-notice[data-tone="success"] .td-notice-title { color: var(--success-text); }
-.td-notice[data-tone="warning"] { background: var(--warning-tint); }
+.td-notice[data-tone="warning"] { background: var(--warning-tint); border: 2px dashed var(--warning-text); }
 .td-notice[data-tone="warning"] > svg, .td-notice[data-tone="warning"] .td-notice-title { color: var(--warning-text); }
-.td-notice[data-tone="error"] { background: var(--error-tint); }
+.td-notice[data-tone="error"] { background: var(--error-tint); border: 2px solid var(--error-text); }
 .td-notice[data-tone="error"] > svg, .td-notice[data-tone="error"] .td-notice-title { color: var(--error-text); }
 
 /* ---------- 切り替え(segmented)とタブ ---------- */
